@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply persisted Acer Nitro TUI hardware settings
+After=systemd-modules-load.service suspend.target hibernate.target hybrid-sleep.target
+Wants=systemd-modules-load.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nitro-tui --apply
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target
