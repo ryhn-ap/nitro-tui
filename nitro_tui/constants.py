@@ -41,6 +41,18 @@ READ_ONLY_KEYS: frozenset[str] = frozenset({"cpu_epp", "platform_profile_choices
 VALID_BINARY_VALUES: frozenset[str] = frozenset({"0", "1"})
 USB_CHARGING_VALUES: tuple[str, ...] = ("0", "10", "20", "30")
 
+PP_EPP_AC_MAP: dict[str, str] = {
+    "quiet": "balance_power",
+    "balanced": "balance_performance",
+    "balanced-performance": "performance",
+}
+
+PP_EPP_BAT_MAP: dict[str, str] = {
+    "quiet": "power",
+    "balanced": "balance_power",
+    "balanced-performance": "balance_performance",
+}
+
 FAN_PRESETS: tuple[tuple[str, str], ...] = (
     ("Auto", "0,0"),
     ("10 %", "10,10"),

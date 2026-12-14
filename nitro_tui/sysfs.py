@@ -7,6 +7,8 @@ from pathlib import Path
 from .constants import (
     NITRO_BASE,
     POWER_SUPPLY_DIR,
+    PP_EPP_AC_MAP,
+    PP_EPP_BAT_MAP,
     READ_ONLY_KEYS,
     SYSFS_PATHS,
     USB_CHARGING_VALUES,
@@ -172,7 +174,37 @@ class LinuwuDriver:
         except OSError as exc:
             return False, f"Failed writing {key}: {exc}"
 
+        if key == "platform_profile":
+            self._apply_epp_for_profile(result)
+
         return True, result
+
+    def resolve_epp(self, profile: str) -> str | None:
+        """Resolve the target CPU EPP value for a platform_profile and AC state."""
+        ac_online = self.read_node("ac_online")
+        epp_map = PP_EPP_AC_MAP if ac_online == "1" else PP_EPP_BAT_MAP
+        return epp_map.get(profile)
+
+    def _apply_epp_for_profile(self, profile: str) -> None:
+        """Write the mapped EPP value to all available CPU cpufreq nodes."""
+        epp = self.resolve_epp(profile)
+        if epp is None:
+            return
+
+        cpu_epp_path = self._paths.get("cpu_epp")
+        if cpu_epp_path is None:
+            return
+
+        cpu_root = cpu_epp_path.parent.parent.parent
+        targets = sorted(cpu_root.glob("cpu*/cpufreq/energy_performance_preference")) if cpu_root.is_dir() else []
+        if not targets and cpu_epp_path.exists():
+            targets = [cpu_epp_path]
+
+        for target in targets:
+            try:
+                target.write_text(f"{epp}\n", encoding="utf-8")
+            except OSError:
+                continue
 
     def collect_telemetry(self) -> dict[str, str]:
         """Read and format all hardware status values defensively."""
