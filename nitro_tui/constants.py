@@ -25,6 +25,8 @@ CONFIG_VERSION = 1
 
 SYSTEMD_SERVICE_NAME = "nitro-tui.service"
 SYSTEMD_SERVICE_PATH = Path("/etc/systemd/system") / SYSTEMD_SERVICE_NAME
+UDEV_RULE_NAME = "99-nitro-tui-power.rules"
+UDEV_RULE_PATH = Path("/etc/udev/rules.d") / UDEV_RULE_NAME
 INSTALLED_BIN_PATH = Path("/usr/local/bin/nitro-tui")
 INSTALLED_LIB_DIR = Path("/usr/local/lib/nitro-tui")
 

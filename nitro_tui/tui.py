@@ -20,6 +20,7 @@ PAIR_CYAN = 1
 PAIR_GREEN = 2
 PAIR_YELLOW = 3
 PAIR_RED = 4
+IDLE_REFRESH_MS = 2000
 
 
 @dataclass(slots=True)
@@ -75,6 +76,7 @@ class NitroTUI:
         curses.init_pair(PAIR_RED, curses.COLOR_RED, -1)
 
         stdscr.keypad(True)
+        stdscr.timeout(IDLE_REFRESH_MS)
 
         while self._running:
             rows, cols = stdscr.getmaxyx()
@@ -422,6 +424,10 @@ class NitroTUI:
         return [MenuItem("0. BACK", action=self._pop_menu)]
 
     def _handle_key(self, stdscr: curses.window, key: int, items: list[MenuItem]) -> None:
+        if key == -1:
+            self._telemetry = self._driver.collect_telemetry()
+            return
+
         if key in (curses.KEY_UP, ord("k")):
             if items:
                 self._selected_index = (self._selected_index - 1) % len(items)
@@ -505,6 +511,7 @@ class NitroTUI:
     def _prompt_line(self, stdscr: curses.window, prompt: str) -> str | None:
         """Blocking single-line input prompt; returns None on Esc cancellation."""
         curses.curs_set(1)
+        stdscr.timeout(-1)
         buf: list[str] = []
 
         try:
@@ -528,6 +535,7 @@ class NitroTUI:
                 elif 32 <= ch <= 126 and len(buf) < 16:
                     buf.append(chr(ch))
         finally:
+            stdscr.timeout(IDLE_REFRESH_MS)
             curses.curs_set(0)
 
     def _prompt_confirm(self, stdscr: curses.window, question: str) -> bool:
@@ -545,7 +553,11 @@ class NitroTUI:
         )
         stdscr.noutrefresh()
         curses.doupdate()
-        ch = stdscr.getch()
+        stdscr.timeout(-1)
+        try:
+            ch = stdscr.getch()
+        finally:
+            stdscr.timeout(IDLE_REFRESH_MS)
         return ch in (ord("y"), ord("Y"))
 
     def _handle_custom_fan(self, stdscr: curses.window) -> None:
