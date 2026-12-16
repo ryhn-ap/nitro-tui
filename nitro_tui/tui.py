@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import curses
+import time
 from dataclasses import dataclass
 from typing import Callable
 
@@ -504,6 +505,16 @@ class NitroTUI:
                 self._set_status(f"Applied, but config error: {save_msg}", PAIR_YELLOW)
                 self._telemetry = self._driver.collect_telemetry()
                 return
+
+            if key == "platform_profile":
+                time.sleep(0.1)
+                actual_fan = self._driver.read_node("fan_speed")
+                if detail == "quiet" or actual_fan == "0,0":
+                    fan_saved, fan_msg = self._config.update_setting("fan_speed", "0,0")
+                    if not fan_saved:
+                        self._set_status(f"Applied, but fan config error: {fan_msg}", PAIR_YELLOW)
+                        self._telemetry = self._driver.collect_telemetry()
+                        return
 
         self._telemetry = self._driver.collect_telemetry()
         self._set_status(success_label, PAIR_GREEN)
