@@ -14,6 +14,7 @@ nitro-tui/
 │   ├── sysfs.py          # Abstraksi pembacaan dan penulisan file kernel/sysfs yang aman
 │   ├── config.py         # Manajemen state JSON (/etc/nitro-tui/config.json)
 │   ├── service.py        # Installer systemd service & udev rule dari aset repo/lib
+│   ├── osd.py            # Notifikasi OSD desktop via notify-send saat transisi AC
 │   ├── tui.py            # Antarmuka curses, event loop non-blocking, dan rendering layout
 │   └── cli.py            # Parsing argumen (--apply, --apply-power, --status, --install-service) & auto-sudo
 ├── nitro-tui             # Executable entry point (chmod +x)
@@ -103,7 +104,7 @@ Saat dipanggil dengan `nitro-tui --apply` atau `nitro-tui --apply-power`:
 3. Memuat `/etc/nitro-tui/config.json` (jika belum ada, keluar bersih dengan kode `0`).
 4. Menerapkan pengaturan secara berurutan:
    * Pada `--apply`: menerapkan seluruh `PERSISTED_KEYS` (`battery_limiter`, `usb_charging`, `backlight_timeout`, `platform_profile`, lalu `fan_speed` paling akhir agar tidak tertimpa oleh perubahan kurva kipas bawaan saat `platform_profile` berubah).
-   * Pada `--apply-power`: hanya menerapkan `platform_profile` (yang otomatis menyinkronkan CPU EPP sesuai status AC/baterai) tanpa menyentuh `fan_speed` atau pengaturan lain.
+   * Pada `--apply-power`: hanya menerapkan `platform_profile` (yang otomatis menyinkronkan CPU EPP sesuai status AC/baterai) tanpa menyentuh `fan_speed` atau pengaturan lain, lalu mengirim notifikasi OSD desktop via `osd.send_power_osd()` secara *best-effort*.
    * Jika `platform_profile` tidak tersedia dalam `get_available_profiles()` atau ditolak oleh driver saat mode baterai (`-EOPNOTSUPP`), catat peringatan (`WARN`) ke `stderr`, panggil `driver.sync_epp()` untuk menyinkronkan CPU EPP ke profil aktif, dan lanjutkan tanpa menghentikan proses.
 
 ### 3.3 Unit File Systemd & Aturan Udev (`service.py`)

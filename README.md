@@ -78,6 +78,7 @@ sudo nitro-tui --apply-power
 - `nitro_tui/sysfs.py` — Defensive sysfs reader/writer (`LinuwuDriver`) with power supply fallback, battery-mode profile filtering for upstream `linuwu-sense`, and CPU EPP syncing
 - `nitro_tui/config.py` — Atomic JSON state persistence (`/etc/nitro-tui/config.json`)
 - `nitro_tui/service.py` — Systemd unit and udev power rule management
+- `nitro_tui/osd.py` — Best-effort desktop OSD notification via `notify-send` on AC transitions
 - `nitro_tui/tui.py` — Transparent `curses` UI (`use_default_colors`) with event-driven status updates & manual refresh
 - `nitro_tui/cli.py` — Argument parsing and root privilege checks
 - `nitro-tui` — Executable entry point

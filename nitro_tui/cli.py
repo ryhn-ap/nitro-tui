@@ -9,6 +9,7 @@ import sys
 from . import __app_name__, __version__
 from .config import ConfigManager
 from .constants import ICONS
+from .osd import send_power_osd
 from .service import install_service, uninstall_service
 from .sysfs import LinuwuDriver
 from .tui import NitroTUI
@@ -133,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
         for line in messages:
             target = sys.stderr if line.startswith(("ERROR:", "WARN:")) else sys.stdout
             print(line, file=target)
+        if args.apply_power:
+            send_power_osd(driver)
         return 0 if ok else 1
 
     # Interactive TUI mode
