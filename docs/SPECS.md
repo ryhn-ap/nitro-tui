@@ -70,7 +70,8 @@ Navigasi berbasis angka pada skrip lama diganti sepenuhnya dengan navigasi keybo
 Selain mode TUI interaktif, executable `nitro-tui` harus mendukung flag CLI berikut:
 
 * `nitro-tui` (tanpa argumen): Memeriksa hak akses `root` (otomatis `os.execvp("sudo", ...)` jika bukan root), memverifikasi keberadaan modul `linuwu_sense`, lalu menjalankan antarmuka TUI.
-* `nitro-tui --apply`: Mode *headless* (tanpa UI) yang membaca `/etc/nitro-tui/config.json` dan menerapkan seluruh konfigurasi tersimpan ke `sysfs`. Digunakan oleh `systemd` saat *cold boot*/*resume* serta oleh *udev rule* (`/etc/udev/rules.d/99-nitro-tui-power.rules`) saat status `Mains` *power_supply* berubah.
+* `nitro-tui --apply`: Mode *headless* (tanpa UI) yang membaca `/etc/nitro-tui/config.json` dan menerapkan seluruh konfigurasi tersimpan ke `sysfs`. Digunakan oleh `systemd` saat *cold boot* dan *resume*.
+* `nitro-tui --apply-power`: Mode *headless* yang hanya menerapkan ulang `platform_profile` (beserta CPU EPP sesuai status AC/baterai). Digunakan oleh *udev rule* (`/etc/udev/rules.d/99-nitro-tui-power.rules`) saat status `Mains` *power_supply* berubah agar pengaturan sementara seperti `fan_speed` tidak ikut ter-reset.
 * `nitro-tui --status`: Mencetak ringkasan status perangkat keras saat ini ke `stdout` lalu keluar (tidak memerlukan hak akses `root` karena hanya membaca `sysfs`).
 * `nitro-tui --install-service` / `--uninstall-service`: Perintah pembantu untuk memasang atau menghapus unit file `/etc/systemd/system/nitro-tui.service` secara otomatis.
 * `install.sh` / `uninstall.sh`: Skrip instalasi dan penghapusan penuh (termasuk *package*, *binary*, *systemd service*, *udev rule*, serta opsi penghapusan `/etc/nitro-tui`).

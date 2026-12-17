@@ -6,30 +6,15 @@ import subprocess
 from pathlib import Path
 
 from .constants import (
-    INSTALLED_BIN_PATH,
     SYSTEMD_SERVICE_NAME,
     SYSTEMD_SERVICE_PATH,
+    UDEV_RULE_NAME,
     UDEV_RULE_PATH,
 )
 
-SERVICE_TEMPLATE = f"""[Unit]
-Description=Apply persisted Acer Nitro TUI hardware settings
-After=systemd-modules-load.service suspend.target hibernate.target hybrid-sleep.target
-Wants=systemd-modules-load.service
-
-[Service]
-Type=oneshot
-ExecStart={INSTALLED_BIN_PATH} --apply
-RemainAfterExit=no
-
-[Install]
-WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target
-"""
-
-UDEV_RULE_TEMPLATE = (
-    f'ACTION=="change", SUBSYSTEM=="power_supply", ATTR{{type}}=="Mains", '
-    f'RUN+="{INSTALLED_BIN_PATH} --apply"\n'
-)
+ASSET_ROOT = Path(__file__).resolve().parent.parent
+SERVICE_SOURCE_PATH = ASSET_ROOT / "systemd" / SYSTEMD_SERVICE_NAME
+UDEV_RULE_SOURCE_PATH = ASSET_ROOT / "udev" / UDEV_RULE_NAME
 
 
 def _run_command(*cmd: str) -> tuple[bool, str]:
@@ -50,22 +35,34 @@ def _run_command(*cmd: str) -> tuple[bool, str]:
     return True, proc.stdout.strip()
 
 
+def _copy_asset(source: Path, dest: Path) -> tuple[bool, str]:
+    """Read an asset file and write it to the target system path."""
+    try:
+        content = source.read_text(encoding="utf-8")
+    except OSError as exc:
+        return False, f"Failed to read {source}: {exc}"
+
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(content, encoding="utf-8")
+    except OSError as exc:
+        return False, f"Failed to write {dest}: {exc}"
+
+    return True, ""
+
+
 def install_service(
     service_path: Path = SYSTEMD_SERVICE_PATH,
     udev_rule_path: Path = UDEV_RULE_PATH,
 ) -> tuple[bool, str]:
     """Write nitro-tui.service and udev power rule, then reload systemd and udev."""
-    try:
-        service_path.parent.mkdir(parents=True, exist_ok=True)
-        service_path.write_text(SERVICE_TEMPLATE, encoding="utf-8")
-    except OSError as exc:
-        return False, f"Failed to write {service_path}: {exc}"
+    ok, detail = _copy_asset(SERVICE_SOURCE_PATH, service_path)
+    if not ok:
+        return False, detail
 
-    try:
-        udev_rule_path.parent.mkdir(parents=True, exist_ok=True)
-        udev_rule_path.write_text(UDEV_RULE_TEMPLATE, encoding="utf-8")
-    except OSError as exc:
-        return False, f"Failed to write {udev_rule_path}: {exc}"
+    ok, detail = _copy_asset(UDEV_RULE_SOURCE_PATH, udev_rule_path)
+    if not ok:
+        return False, detail
 
     ok, detail = _run_command("systemctl", "daemon-reload")
     if not ok:

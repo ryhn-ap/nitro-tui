@@ -33,6 +33,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Headless mode: apply persisted /etc/nitro-tui/config.json settings to sysfs.",
     )
     mode.add_argument(
+        "--apply-power",
+        action="store_true",
+        help="Headless mode: re-apply persisted platform_profile and CPU EPP on power change.",
+    )
+    mode.add_argument(
         "--status",
         action="store_true",
         help="Print current hardware telemetry to stdout and exit (no root required).",
@@ -116,13 +121,15 @@ def main(argv: list[str] | None = None) -> int:
         print(msg, file=stream)
         return 0 if ok else 1
 
-    if args.apply:
+    if args.apply or args.apply_power:
+        action = "--apply-power" if args.apply_power else "--apply"
         if os.geteuid() != 0:
-            return _require_root_error("--apply")
+            return _require_root_error(action)
         if not _ensure_driver_loaded(driver):
             return 1
         config = ConfigManager()
-        ok, messages = config.apply_persisted(driver)
+        keys = ("platform_profile",) if args.apply_power else None
+        ok, messages = config.apply_persisted(driver, keys=keys)
         for line in messages:
             target = sys.stderr if line.startswith(("ERROR:", "WARN:")) else sys.stdout
             print(line, file=target)

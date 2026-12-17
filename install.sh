@@ -12,10 +12,12 @@ BIN_PATH="/usr/local/bin/nitro-tui"
 SERVICE_PATH="/etc/systemd/system/nitro-tui.service"
 UDEV_RULE_PATH="/etc/udev/rules.d/99-nitro-tui-power.rules"
 
-echo ":: Installing nitro_tui package to ${LIB_DIR}..."
-rm -rf "${LIB_DIR}/nitro_tui"
+echo ":: Installing nitro_tui package and assets to ${LIB_DIR}..."
+rm -rf "${LIB_DIR}/nitro_tui" "${LIB_DIR}/systemd" "${LIB_DIR}/udev"
 mkdir -p "${LIB_DIR}"
 cp -r "${SCRIPT_DIR}/nitro_tui" "${LIB_DIR}/nitro_tui"
+cp -r "${SCRIPT_DIR}/systemd" "${LIB_DIR}/systemd"
+cp -r "${SCRIPT_DIR}/udev" "${LIB_DIR}/udev"
 find "${LIB_DIR}/nitro_tui" -type d -name "__pycache__" -exec rm -rf {} +
 
 echo ":: Installing executable to ${BIN_PATH}..."

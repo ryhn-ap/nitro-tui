@@ -57,6 +57,9 @@ nitro-tui --status
 
 # Apply saved /etc/nitro-tui/config.json settings headlessly (used by systemd)
 sudo nitro-tui --apply
+
+# Re-apply only platform_profile and CPU EPP on AC/battery transitions (used by udev)
+sudo nitro-tui --apply-power
 ```
 
 ## Keybindings
@@ -74,7 +77,7 @@ sudo nitro-tui --apply
 - `nitro_tui/constants.py` — Sysfs paths, config/systemd paths, Nerd Font icons, validation constants
 - `nitro_tui/sysfs.py` — Defensive sysfs reader/writer (`LinuwuDriver`) with power supply fallback & `cpu0` EPP telemetry
 - `nitro_tui/config.py` — Atomic JSON state persistence (`/etc/nitro-tui/config.json`)
-- `nitro_tui/service.py` — Systemd unit management
+- `nitro_tui/service.py` — Systemd unit and udev power rule management
 - `nitro_tui/tui.py` — Transparent `curses` UI (`use_default_colors`) with event-driven status updates & manual refresh
 - `nitro_tui/cli.py` — Argument parsing and root privilege checks
 - `nitro-tui` — Executable entry point

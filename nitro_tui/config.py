@@ -88,7 +88,11 @@ class ConfigManager:
         settings[key] = value
         return self.save(settings)
 
-    def apply_persisted(self, driver: LinuwuDriver) -> tuple[bool, list[str]]:
+    def apply_persisted(
+        self,
+        driver: LinuwuDriver,
+        keys: tuple[str, ...] | None = None,
+    ) -> tuple[bool, list[str]]:
         """Apply persisted settings to sysfs in safe order; gracefully skip unavailable ones."""
         if not self._config_path.exists():
             return True, [f"No persisted config at {self._config_path}; nothing to apply."]
@@ -97,10 +101,11 @@ class ConfigManager:
         if not settings:
             return True, ["Config contains no valid persisted settings; nothing to apply."]
 
+        target_keys = PERSISTED_KEYS if keys is None else tuple(k for k in PERSISTED_KEYS if k in keys)
         messages: list[str] = []
         had_error = False
 
-        for key in PERSISTED_KEYS:
+        for key in target_keys:
             if key not in settings:
                 continue
 

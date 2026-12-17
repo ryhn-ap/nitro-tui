@@ -13,16 +13,16 @@ nitro-tui/
 │   ├── constants.py      # Path sysfs, lokasi config, ikon Nerd Font, batas validasi
 │   ├── sysfs.py          # Abstraksi pembacaan dan penulisan file kernel/sysfs yang aman
 │   ├── config.py         # Manajemen state JSON (/etc/nitro-tui/config.json)
-│   ├── service.py        # Generator & installer systemd service untuk cold-boot persistence
+│   ├── service.py        # Installer systemd service & udev rule dari aset repo/lib
 │   ├── tui.py            # Antarmuka curses, event loop non-blocking, dan rendering layout
-│   └── cli.py            # Parsing argumen (--apply, --status, --install-service) & auto-sudo
+│   └── cli.py            # Parsing argumen (--apply, --apply-power, --status, --install-service) & auto-sudo
 ├── nitro-tui             # Executable entry point (chmod +x)
-├── install.sh            # Skrip instalasi package, binary, systemd service, dan udev rule
+├── install.sh            # Skrip instalasi package, aset systemd/udev, binary, service, dan udev rule
 ├── uninstall.sh          # Skrip uninstalasi interaktif/non-interaktif (--purge / --keep-config)
 ├── systemd/
 │   └── nitro-tui.service # Unit file systemd untuk cold-boot & resume persistence
 ├── udev/
-│   └── 99-nitro-tui-power.rules # Aturan udev untuk trigger --apply saat status AC berubah
+│   └── 99-nitro-tui-power.rules # Aturan udev untuk trigger --apply-power saat status AC berubah
 └── README.md             # Dokumentasi instalasi dan penggunaan
 ```
 
@@ -95,35 +95,18 @@ Lokasi `/etc/nitro-tui/config.json` dipilih agar konsisten antara sesi interakti
 * Setiap perubahan yang berhasil ditulis ke `sysfs` melalui TUI langsung memperbarui kunci terkait di `config.json` menggunakan penulisan atomik (*write to temporary file -> `os.replace()`*).
 * Kunci `battery_calibration` **sengaja tidak disimpan** di `config.json`.
 
-### 3.2 Logika Eksekusi `--apply` (`cli.py`)
-Saat dipanggil dengan `nitro-tui --apply`:
+### 3.2 Logika Eksekusi `--apply` & `--apply-power` (`cli.py`)
+Saat dipanggil dengan `nitro-tui --apply` atau `nitro-tui --apply-power`:
 1. Memastikan proses berjalan sebagai `root` (`os.geteuid() == 0`).
 2. Memastikan `LinuwuDriver.is_driver_loaded()` bernilai `True`.
 3. Memuat `/etc/nitro-tui/config.json` (jika belum ada, keluar bersih dengan kode `0`).
 4. Menerapkan pengaturan secara berurutan:
-   * `battery_limiter`
-   * `usb_charging`
-   * `backlight_timeout`
-   * `platform_profile` (hanya ditulis jika nilainya termasuk dalam `get_available_profiles()` saat itu; jika tidak tersedia—misalnya `turbo` saat kondisi baterai—catat peringatan ke `stderr` dan lanjutkan tanpa menghentikan proses).
-   * `fan_speed` (diterapkan paling akhir agar tidak tertimpa oleh perubahan kurva kipas bawaan saat `platform_profile` berubah).
+   * Pada `--apply`: menerapkan seluruh `PERSISTED_KEYS` (`battery_limiter`, `usb_charging`, `backlight_timeout`, `platform_profile`, lalu `fan_speed` paling akhir agar tidak tertimpa oleh perubahan kurva kipas bawaan saat `platform_profile` berubah).
+   * Pada `--apply-power`: hanya menerapkan `platform_profile` (yang otomatis menyinkronkan CPU EPP sesuai status AC/baterai) tanpa menyentuh `fan_speed` atau pengaturan lain.
+   * Jika `platform_profile` tidak tersedia dalam `get_available_profiles()` saat itu (misalnya `turbo` saat kondisi baterai), catat peringatan ke `stderr` dan lanjutkan tanpa menghentikan proses.
 
-### 3.3 Unit File Systemd (`service.py`)
-Perintah `nitro-tui --install-service` akan membuat file `/etc/systemd/system/nitro-tui.service` dengan isi berikut, lalu menjalankan `systemctl daemon-reload` dan `systemctl enable nitro-tui.service`:
-
-```ini
-[Unit]
-Description=Apply persisted Acer Nitro TUI hardware settings
-After=systemd-modules-load.service suspend.target hibernate.target hybrid-sleep.target
-Wants=systemd-modules-load.service
-
-[Service]
-Type=oneshot
-ExecStart=/usr/local/bin/nitro-tui --apply
-RemainAfterExit=no
-
-[Install]
-WantedBy=multi-user.target suspend.target hibernate.target hybrid-sleep.target
-```
+### 3.3 Unit File Systemd & Aturan Udev (`service.py`)
+Perintah `nitro-tui --install-service` membaca langsung file `systemd/nitro-tui.service` dan `udev/99-nitro-tui-power.rules` (yang ikut disalin ke `/usr/local/lib/nitro-tui/` oleh `install.sh`) sebagai *single source of truth*, menyalinnya ke `/etc/systemd/system/nitro-tui.service` dan `/etc/udev/rules.d/99-nitro-tui-power.rules`, lalu menjalankan `systemctl daemon-reload`, `systemctl enable nitro-tui.service`, dan `udevadm control --reload-rules`.
 
 ---
 
