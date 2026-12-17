@@ -110,11 +110,14 @@ class LinuwuDriver:
         return value if value is not None else "N/A"
 
     def get_available_profiles(self) -> list[str]:
-        """Dynamically read valid ACPI platform profiles from sysfs."""
+        """Dynamically read valid ACPI platform profiles, filtered for battery mode."""
         raw = self.read_node("platform_profile_choices")
         if not raw:
             return []
-        return [token for token in raw.split() if token]
+        choices = [token for token in raw.split() if token]
+        if self.read_node("ac_online") == "0":
+            return [prof for prof in choices if prof in {"low-power", "balanced"}]
+        return choices
 
     def validate_value(self, key: str, value: str) -> tuple[bool, str]:
         """Validate a value before writing to a sysfs node."""
@@ -182,8 +185,22 @@ class LinuwuDriver:
     def resolve_epp(self, profile: str) -> str | None:
         """Resolve the target CPU EPP value for a platform_profile and AC state."""
         ac_online = self.read_node("ac_online")
-        epp_map = PP_EPP_AC_MAP if ac_online == "1" else PP_EPP_BAT_MAP
-        return epp_map.get(profile)
+        if ac_online == "1":
+            return PP_EPP_AC_MAP.get(profile)
+        if profile == "low-power":
+            return PP_EPP_BAT_MAP.get("quiet", "power")
+        return PP_EPP_BAT_MAP.get(profile)
+
+    def sync_epp(self) -> tuple[bool, str]:
+        """Sync CPU EPP to the currently active platform_profile and AC state."""
+        profile = self.read_node("platform_profile")
+        if not profile:
+            return False, "No active platform_profile found."
+        epp = self.resolve_epp(profile)
+        if epp is None:
+            return False, f"No EPP mapping for platform_profile '{profile}'."
+        self._apply_epp_for_profile(profile)
+        return True, f"Synced CPU EPP={epp} for active profile '{profile}'"
 
     def _apply_epp_for_profile(self, profile: str) -> None:
         """Write the mapped EPP value to all available CPU cpufreq nodes."""

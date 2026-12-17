@@ -69,7 +69,8 @@ SYSFS_PATHS = {
 * `is_driver_loaded() -> bool`: Memeriksa `NITRO_BASE.is_dir()`.
 * `read_node(key: str) -> str | None`: Mengembalikan string yang sudah di-`strip()`, atau `None` jika terjadi `FileNotFoundError` / `OSError`.
 * `write_node(key: str, value: str) -> tuple[bool, str]`: Menulis nilai ke node `sysfs`, menangkap `OSError` / `ValueError`, dan mengembalikan `(sukses, pesan_status)` agar TUI dapat menampilkan umpan balik error tanpa keluar dari aplikasi.
-* `get_available_profiles() -> list[str]`: Membaca dan memecah `platform_profile_choices` menjadi daftar string terurut.
+* `get_available_profiles() -> list[str]`: Membaca dan memecah `platform_profile_choices` menjadi daftar string terurut; saat `ac_online == "0"`, memfilter hanya ke `{"low-power", "balanced"}` sesuai batasan upstream `linuwu-sense`.
+* `sync_epp() -> tuple[bool, str]`: Membaca `platform_profile` yang sedang aktif dan menyinkronkan CPU EPP sesuai status AC/baterai (termasuk fallback `low-power` → `power` saat baterai).
 
 ---
 
@@ -103,7 +104,7 @@ Saat dipanggil dengan `nitro-tui --apply` atau `nitro-tui --apply-power`:
 4. Menerapkan pengaturan secara berurutan:
    * Pada `--apply`: menerapkan seluruh `PERSISTED_KEYS` (`battery_limiter`, `usb_charging`, `backlight_timeout`, `platform_profile`, lalu `fan_speed` paling akhir agar tidak tertimpa oleh perubahan kurva kipas bawaan saat `platform_profile` berubah).
    * Pada `--apply-power`: hanya menerapkan `platform_profile` (yang otomatis menyinkronkan CPU EPP sesuai status AC/baterai) tanpa menyentuh `fan_speed` atau pengaturan lain.
-   * Jika `platform_profile` tidak tersedia dalam `get_available_profiles()` saat itu (misalnya `turbo` saat kondisi baterai), catat peringatan ke `stderr` dan lanjutkan tanpa menghentikan proses.
+   * Jika `platform_profile` tidak tersedia dalam `get_available_profiles()` atau ditolak oleh driver saat mode baterai (`-EOPNOTSUPP`), catat peringatan (`WARN`) ke `stderr`, panggil `driver.sync_epp()` untuk menyinkronkan CPU EPP ke profil aktif, dan lanjutkan tanpa menghentikan proses.
 
 ### 3.3 Unit File Systemd & Aturan Udev (`service.py`)
 Perintah `nitro-tui --install-service` membaca langsung file `systemd/nitro-tui.service` dan `udev/99-nitro-tui-power.rules` (yang ikut disalin ke `/usr/local/lib/nitro-tui/` oleh `install.sh`) sebagai *single source of truth*, menyalinnya ke `/etc/systemd/system/nitro-tui.service` dan `/etc/udev/rules.d/99-nitro-tui-power.rules`, lalu menjalankan `systemctl daemon-reload`, `systemctl enable nitro-tui.service`, dan `udevadm control --reload-rules`.

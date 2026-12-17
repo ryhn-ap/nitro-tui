@@ -75,7 +75,7 @@ sudo nitro-tui --apply-power
 ## Architecture
 
 - `nitro_tui/constants.py` — Sysfs paths, config/systemd paths, Nerd Font icons, validation constants
-- `nitro_tui/sysfs.py` — Defensive sysfs reader/writer (`LinuwuDriver`) with power supply fallback & `cpu0` EPP telemetry
+- `nitro_tui/sysfs.py` — Defensive sysfs reader/writer (`LinuwuDriver`) with power supply fallback, battery-mode profile filtering for upstream `linuwu-sense`, and CPU EPP syncing
 - `nitro_tui/config.py` — Atomic JSON state persistence (`/etc/nitro-tui/config.json`)
 - `nitro_tui/service.py` — Systemd unit and udev power rule management
 - `nitro_tui/tui.py` — Transparent `curses` UI (`use_default_colors`) with event-driven status updates & manual refresh

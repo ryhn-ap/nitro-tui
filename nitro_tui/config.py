@@ -121,11 +121,19 @@ class ConfigManager:
                         f"WARN: Skipping platform_profile '{value}' "
                         f"(not in current choices: {', '.join(available) or 'none'})."
                     )
+                    epp_ok, epp_msg = driver.sync_epp()
+                    if epp_ok:
+                        messages.append(f"OK: {epp_msg}")
                     continue
 
             ok, detail = driver.write_node(key, value)
             if ok:
                 messages.append(f"OK: Applied {key}={detail}")
+            elif key == "platform_profile" and driver.read_node("ac_online") == "0":
+                messages.append(f"WARN: {detail}")
+                epp_ok, epp_msg = driver.sync_epp()
+                if epp_ok:
+                    messages.append(f"OK: {epp_msg}")
             else:
                 had_error = True
                 messages.append(f"ERROR: {detail}")

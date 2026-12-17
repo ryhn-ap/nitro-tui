@@ -52,7 +52,6 @@ PP_EPP_AC_MAP: dict[str, str] = {
 PP_EPP_BAT_MAP: dict[str, str] = {
     "quiet": "power",
     "balanced": "balance_power",
-    "balanced-performance": "balance_performance",
 }
 
 FAN_PRESETS: tuple[tuple[str, str], ...] = (
