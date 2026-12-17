@@ -1,35 +1,34 @@
 # nitro-tui
 
-Lightweight, zero-dependency Python 3.14+ Terminal User Interface (TUI) for managing Acer Nitro laptop hardware features on Linux via the **`linuwu-sense`** kernel module.
+Lightweight, zero-dependency Python 3.14+ Terminal User Interface (TUI) for managing Acer Nitro laptop hardware features on Linux via the [Linuwu-sense](https://github.com/0x7375646F/Linuwu-Sense) kernel module.
 
 ## Motivation
 
-When using a tiling window manager, adjusting the hardware settings is often a quick in-and-out task, such as opening a terminal, changing the fan speed, and exiting right away. Relying on a GUI like DAMX can feel like a bottleneck for quick adjustments (for me 🙃).
+When using a tiling window manager, adjusting the hardware settings is often a quick in-and-out task, such as opening a terminal, changing the fan speed, and exiting right away. Relying on a GUI can feel like a bottleneck for quick adjustments, and...i'm always prefer keyboard first interface.
 
-`nitro-tui` started as a lightweight, no-nonsense Terminal UI rewrite of my earlier `nitro.sh` script, built to be fast, minimal, and directly tailored to the `linuwu_sense` sysfs interface without unnecessary overhead.
+`nitro-tui` started as a lightweight, no-nonsense Terminal UI rewrite of my earlier `nitro.sh` script, built to be fast, minimal, and directly tailored to the [Linuwu-sense](https://github.com/0x7375646F/Linuwu-Sense) 'sysfs' interface without unnecessary overhead.
 
 ## Prerequisites
 
-This utility is a standalone TUI frontend and **does not bundle any kernel driver code**. You must have the **`linuwu_sense`** kernel module installed and loaded on your system before running `nitro-tui` (`sudo modprobe linuwu_sense`).
+This utility is a standalone TUI frontend and **does not bundle any kernel driver code**. You must have the [Linuwu-sense](https://github.com/0x7375646F/Linuwu-Sense) kernel module installed and loaded on your system before running `nitro-tui`.
 
 - **Upstream Kernel Driver:** [0x7375646F/Linuwu-Sense](https://github.com/0x7375646F/Linuwu-Sense)
-- **Full-Featured GUI & Driver Reference:** [PXDiv/Div-Acer-Manager-Max](https://github.com/PXDiv/Div-Acer-Manager-Max)
 
 ### System Requirements
 
-- **OS:** Linux with `linuwu-sense` kernel module loaded
+- **OS:** Linux with [Linuwu-sense](https://github.com/0x7375646F/Linuwu-Sense) kernel module loaded
 - **Python:** 3.14+ (Standard Library only — zero external packages)
 - **Font:** A Nerd Font (e.g., *JetBrains Mono Nerd Font*) for status icons
 
 ## Installation
 
-Install the package to `/usr/local/lib/nitro-tui`, the executable to `/usr/local/bin/nitro-tui`, the systemd persistence service, and the udev power rule:
+Install the package to `/usr/local/lib/nitro-tui`, the executable to `/usr/local/bin/nitro-tui`, the systemd persistence service, and the udev power rule. It can be done by running:
 
 ```bash
 sudo ./install.sh
 ```
 
-Alternatively, after copying the binary and package, you can manage the systemd unit via CLI:
+Alternatively, after copying the binary and package, you can manage the systemd unit via CLI with:
 
 ```bash
 sudo nitro-tui --install-service
@@ -38,13 +37,13 @@ sudo nitro-tui --uninstall-service
 
 ## Uninstallation
 
-Remove the package, executable, systemd service, and udev rule:
+For Removing the package, executable, systemd service, and udev rule can be done by running:
 
 ```bash
 sudo ./uninstall.sh
 ```
 
-By default, `uninstall.sh` prompts whether to remove `/etc/nitro-tui`. For non-interactive usage, pass `--purge` (remove config) or `--keep-config` (retain config).
+By default, `uninstall.sh` prompts whether to remove the configuration folder `/etc/nitro-tui`. For non-interactive usage, pass `--purge` (remove config) or `--keep-config` (retain config).
 
 ## Usage
 
@@ -86,11 +85,10 @@ sudo nitro-tui --apply-power
 ## Credits & Acknowledgments
 
 - **[0x7375646F/Linuwu-Sense](https://github.com/0x7375646F/Linuwu-Sense)** — For reverse-engineering Acer's WMI/EC interfaces and providing the `linuwu_sense` Linux kernel module.
-- **[PXDiv/Div-Acer-Manager-Max](https://github.com/PXDiv/Div-Acer-Manager-Max)** — For inspiring this project's feature set and serving as the GUI reference that motivated a minimal, tiling-WM-friendly TUI alternative.
 
 ## Disclaimer
 
-This tool writes directly to hardware sysfs nodes exposed by `linuwu_sense` and `acpi/platform_profile`. Tested on my Acer Nitro 5 (AN515-58), so use at your own risk 🫡.
+This tool writes directly to hardware sysfs nodes exposed by [Linuwu-sense](https://github.com/0x7375646F/Linuwu-Sense) and `acpi/platform_profile`. Tested on my Acer Nitro 5 (AN515-58) laptop, use at your own risk.
 
 ## License
 
