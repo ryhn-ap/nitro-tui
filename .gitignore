@@ -18,3 +18,4 @@ env/
 # Local config / temporary test files
 config.json
 *.tmp
+docs/nitro.sh
