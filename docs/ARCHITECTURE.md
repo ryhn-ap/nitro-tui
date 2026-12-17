@@ -17,6 +17,12 @@ nitro-tui/
 │   ├── tui.py            # Antarmuka curses, event loop non-blocking, dan rendering layout
 │   └── cli.py            # Parsing argumen (--apply, --status, --install-service) & auto-sudo
 ├── nitro-tui             # Executable entry point (chmod +x)
+├── install.sh            # Skrip instalasi package, binary, systemd service, dan udev rule
+├── uninstall.sh          # Skrip uninstalasi interaktif/non-interaktif (--purge / --keep-config)
+├── systemd/
+│   └── nitro-tui.service # Unit file systemd untuk cold-boot & resume persistence
+├── udev/
+│   └── 99-nitro-tui-power.rules # Aturan udev untuk trigger --apply saat status AC berubah
 └── README.md             # Dokumentasi instalasi dan penggunaan
 ```
 

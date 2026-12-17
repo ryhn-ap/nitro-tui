@@ -43,14 +43,15 @@ Navigasi berbasis angka pada skrip lama diganti sepenuhnya dengan navigasi keybo
 
 ### 3.2 Perilaku Tiap Menu
 1. **Header Status Panel (Selalu Tampil di Atas):**
-   * Menampilkan `Fan Speed` (setpoint `CPU,GPU` yang aktif; diperbarui saat ada perubahan nilai atau *refresh* manual `r`), `Power Profile`, `CPU EPP Mode` (read-only), `Power Source` (`Plugged In` / `On Battery`), `Battery Level`, `Battery Limiter`, `USB Charging`, `Backlight Timeout`, dan `Battery Calibration`.
+   * Menampilkan `Fan Speed` (setpoint `CPU,GPU` yang aktif; diperbarui saat ada perubahan nilai, *refresh* otomatis setiap 2 detik, atau *refresh* manual `r`), `Power Profile`, `CPU EPP Mode`, `Power Source` (`Plugged In` / `On Battery`), `Battery Level`, `Battery Limiter`, `USB Charging`, `Backlight Timeout`, dan `Battery Calibration`.
 2. **Fan Speed Submenu:**
    * Opsi: `Auto (0,0)`, `10%` hingga `100%` (kelipatan 10), dan `Custom (CPU, GPU)`.
    * Pada mode `Custom`, tampilkan *prompt* input terpisah untuk persentase kecepatan CPU (`0–100`) dan GPU (`0–100`).
    * **Validasi Keamanan:** Jika pengguna memasukkan nilai `1` hingga `9`, tampilkan peringatan singkat (`Warning: Fan speed < 10% is not recommended by driver`) dan minta konfirmasi sebelum menulis ke `sysfs`.
 3. **Thermal Profile Submenu:**
    * Daftar opsi **tidak di-hardcode**, melainkan dibaca langsung dari `/sys/firmware/acpi/platform_profile_choices` setiap kali submenu dibuka (karena `linuwu-sense` mengubah daftar opsi secara dinamis saat charger AC dicabut/dipasang).
-   * Nilai `energy_performance_preference` (EPP) **tidak ditulis secara manual** oleh program agar tidak bentrok dengan sinkronisasi otomatis subsistem ACPI/kernel.
+   * Nilai `energy_performance_preference` (EPP) dipetakan secara dinamis berdasarkan `platform_profile` dan status AC (`PP_EPP_AC_MAP` / `PP_EPP_BAT_MAP`) lalu diterapkan ke seluruh node `cpufreq` CPU setiap kali `platform_profile` ditulis; `config.json` tetap hanya menyimpan `platform_profile`.
+   * Saat profil diubah ke `quiet` (atau saat `sysfs` mereset `fan_speed` menjadi `0,0`), nilai `fan_speed` di `config.json` ikut disinkronkan ke `"0,0"` agar tidak ada kecepatan kipas manual yang tersisa saat `--apply`.
 4. **Battery Limiter, USB Charging, & Backlight Timeout Submenus:**
    * Menampilkan daftar opsi yang jelas beserta penanda `[ACTIVE]` pada nilai yang sedang aktif di kernel.
 5. **Battery Calibration Submenu:**
@@ -69,9 +70,10 @@ Navigasi berbasis angka pada skrip lama diganti sepenuhnya dengan navigasi keybo
 Selain mode TUI interaktif, executable `nitro-tui` harus mendukung flag CLI berikut:
 
 * `nitro-tui` (tanpa argumen): Memeriksa hak akses `root` (otomatis `os.execvp("sudo", ...)` jika bukan root), memverifikasi keberadaan modul `linuwu_sense`, lalu menjalankan antarmuka TUI.
-* `nitro-tui --apply`: Mode *headless* (tanpa UI) yang membaca `/etc/nitro-tui/config.json` dan menerapkan seluruh konfigurasi tersimpan ke `sysfs`. Digunakan oleh `systemd` saat *cold boot* dan *resume*.
+* `nitro-tui --apply`: Mode *headless* (tanpa UI) yang membaca `/etc/nitro-tui/config.json` dan menerapkan seluruh konfigurasi tersimpan ke `sysfs`. Digunakan oleh `systemd` saat *cold boot*/*resume* serta oleh *udev rule* (`/etc/udev/rules.d/99-nitro-tui-power.rules`) saat status `Mains` *power_supply* berubah.
 * `nitro-tui --status`: Mencetak ringkasan status perangkat keras saat ini ke `stdout` lalu keluar (tidak memerlukan hak akses `root` karena hanya membaca `sysfs`).
 * `nitro-tui --install-service` / `--uninstall-service`: Perintah pembantu untuk memasang atau menghapus unit file `/etc/systemd/system/nitro-tui.service` secara otomatis.
+* `install.sh` / `uninstall.sh`: Skrip instalasi dan penghapusan penuh (termasuk *package*, *binary*, *systemd service*, *udev rule*, serta opsi penghapusan `/etc/nitro-tui`).
 
 ---
 

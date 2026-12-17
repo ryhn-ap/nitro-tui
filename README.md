@@ -23,7 +23,7 @@ This utility is a standalone TUI frontend and **does not bundle any kernel drive
 
 ## Installation
 
-Install the package to `/usr/local/lib/nitro-tui`, the executable to `/usr/local/bin/nitro-tui`, and enable the systemd persistence service:
+Install the package to `/usr/local/lib/nitro-tui`, the executable to `/usr/local/bin/nitro-tui`, the systemd persistence service, and the udev power rule:
 
 ```bash
 sudo ./install.sh
@@ -35,6 +35,16 @@ Alternatively, after copying the binary and package, you can manage the systemd 
 sudo nitro-tui --install-service
 sudo nitro-tui --uninstall-service
 ```
+
+## Uninstallation
+
+Remove the package, executable, systemd service, and udev rule:
+
+```bash
+sudo ./uninstall.sh
+```
+
+By default, `uninstall.sh` prompts whether to remove `/etc/nitro-tui`. For non-interactive usage, pass `--purge` (remove config) or `--keep-config` (retain config).
 
 ## Usage
 
